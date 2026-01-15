@@ -1,0 +1,43 @@
+name: 水泥股票週報
+
+on:
+  # 每週一早上 8 點（台灣時間）= UTC 00:00
+  schedule:
+    - cron: '0 0 * * 1'
+  # 也可以手動觸發
+  workflow_dispatch:
+
+jobs:
+  send-report:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Create config.py
+        run: |
+          cat << EOF > config.py
+          LINE_CHANNEL_ACCESS_TOKEN = "${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}"
+
+          CEMENT_STOCKS = {
+              "1101": "台泥",
+              "1102": "亞泥",
+              "1103": "嘉泥",
+              "1104": "環泥",
+              "1108": "幸福",
+              "1109": "信大",
+              "1110": "東泥",
+          }
+          EOF
+
+      - name: Run script
+        run: python main.py
